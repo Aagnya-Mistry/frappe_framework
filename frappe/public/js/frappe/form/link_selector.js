@@ -166,6 +166,13 @@ frappe.ui.form.LinkSelector = class LinkSelector {
 			this.dialog.get_primary_btn()
 		);
 	}
+	get_blank_row() {
+		// reuse an existing row that hasn't been filled in yet, instead of
+		// always adding a new one and leaving stray blank rows behind
+		let data = this.target.get_data ? this.target.get_data() : [];
+		return data.find((d) => !d[this.fieldname]);
+	}
+
 	set_in_grid(value) {
 		return new Promise((resolve) => {
 			if (this.qty_fieldname) {
@@ -197,9 +204,11 @@ frappe.ui.form.LinkSelector = class LinkSelector {
 							}
 						);
 						if (!updated) {
-							let d = null;
+							let d = this.get_blank_row();
 							frappe.run_serially([
-								() => (d = this.target.add_new_row()),
+								() => {
+									if (!d) d = this.target.add_new_row();
+								},
 								() => frappe.timeout(0.1),
 								() => {
 									let args = {};
@@ -216,7 +225,7 @@ frappe.ui.form.LinkSelector = class LinkSelector {
 					__("Set Quantity")
 				);
 			} else if (this.dynamic_link_field) {
-				let d = this.target.add_new_row();
+				let d = this.get_blank_row() || this.target.add_new_row();
 				frappe.model.set_value(
 					d.doctype,
 					d.name,
@@ -228,7 +237,7 @@ frappe.ui.form.LinkSelector = class LinkSelector {
 					resolve();
 				});
 			} else {
-				let d = this.target.add_new_row();
+				let d = this.get_blank_row() || this.target.add_new_row();
 				frappe.model.set_value(d.doctype, d.name, this.fieldname, value).then(() => {
 					frappe.show_alert(__("{0} added", [value]));
 					resolve();
