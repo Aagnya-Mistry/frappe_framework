@@ -57,6 +57,10 @@ frappe.form.formatters = {
 			return "";
 		}
 
+		// an explicit Precision set on the field always wins; only fall back to
+		// sysdefaults (and the trailing-zero trimming below) when none is set
+		var has_explicit_precision = docfield.precision !== undefined && docfield.precision !== null && docfield.precision !== "";
+
 		// don't allow 0 precision for Floats, hence or'ing with null
 		var precision =
 			docfield.precision ||
@@ -67,8 +71,8 @@ frappe.form.formatters = {
 			docfield.precision = precision;
 			return frappe.form.formatters.Currency(value, docfield, options, doc);
 		} else {
-			// show 1.000000 as 1
-			if (!(options || {}).always_show_decimals && !is_null(value)) {
+			// show 1.000000 as 1, unless the field has an explicit Precision configured
+			if (!has_explicit_precision && !(options || {}).always_show_decimals && !is_null(value)) {
 				var temp = cstr(value).split(".");
 				if (temp[1] == undefined || cint(temp[1]) === 0) {
 					precision = 0;
