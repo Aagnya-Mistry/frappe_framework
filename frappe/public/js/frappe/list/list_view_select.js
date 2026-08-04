@@ -55,7 +55,7 @@ frappe.views.ListViewSelect = class ListViewSelect {
 				action: () => this.set_route("list"),
 			},
 			Report: {
-				condition: true,
+				condition: frappe.perm.has_perm(this.doctype, 0, "report"),
 				action: () => this.set_route("report"),
 				current_view_handler: () => {
 					const reports = this.get_reports();

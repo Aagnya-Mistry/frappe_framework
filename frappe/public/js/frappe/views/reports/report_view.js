@@ -11,6 +11,10 @@ frappe.views.ReportView = class ReportView extends frappe.views.ListView {
 		return "Report";
 	}
 
+	has_permissions() {
+		return super.has_permissions() && frappe.perm.has_perm(this.doctype, 0, "report");
+	}
+
 	render_header() {
 		// Override List View Header
 	}
