@@ -27,9 +27,8 @@
 			</div>
 			{% endif %}
 			{{ content }}
-			{% if print_settings.repeat_header_footer %}
 			<div id="footer-html" class="visible-pdf">
-				{% if print_settings.letter_head && print_settings.letter_head.footer %}
+				{% if print_settings.repeat_header_footer && print_settings.letter_head && print_settings.letter_head.footer %}
 					<div class="letter-head-footer">
 						{{ print_settings.letter_head.footer }}
 					</div>
@@ -38,7 +37,6 @@
 					{{ __("Page {0} of {1}", [`<span class="page"></span>`, `<span class="topage"></span>`]) }}
 				</p>
 			</div>
-			{% endif %}
 		</div>
 	</div>
 </body>

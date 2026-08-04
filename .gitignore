@@ -2,6 +2,9 @@
 *.py~
 *.comp.js
 *.DS_Store
+
+# Local notes / fix write-ups, not for upstream
+fixes/
 .wnf-lang-status
 *.swp
 *.egg-info
