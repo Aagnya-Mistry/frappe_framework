@@ -71,6 +71,7 @@ class Monitor:
 				"ip": frappe.local.request_ip,
 				"method": frappe.request.method,
 				"path": frappe.request.path,
+				"user": frappe.session.user,
 			}
 		)
 
@@ -78,7 +79,9 @@ class Monitor:
 			self.data.uuid = request_id
 
 	def collect_job_meta(self, method, kwargs):
-		self.data.job = frappe._dict({"method": method, "scheduled": False, "wait": 0})
+		self.data.job = frappe._dict(
+			{"method": method, "scheduled": False, "wait": 0, "user": frappe.session.user}
+		)
 		if "run_scheduled_job" in method:
 			self.data.job.method = kwargs["job_type"]
 			self.data.job.scheduled = True
