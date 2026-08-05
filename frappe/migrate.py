@@ -217,6 +217,25 @@ class SiteMigration:
 
 		return are_services_running
 
+	def required_apps_installed(self) -> bool:
+		"""Return True if every app installed on the site is available in this bench.
+		Return False and print the missing apps when the site (e.g. one restored from
+		a backup) requires apps that aren't present in the current bench.
+		"""
+		installed_apps = set(frappe.get_installed_apps())
+		apps_on_bench = set(frappe.get_installed_apps(_ensure_on_bench=True))
+		missing_apps = sorted(installed_apps - apps_on_bench)
+
+		if missing_apps:
+			click.secho(
+				f"Site {frappe.local.site} requires the following apps that are not"
+				f" available in this bench: {comma_and(missing_apps, add_quotes=False)}",
+				fg="red",
+			)
+			click.secho("Please get these apps into the bench before running migrate again.", fg="yellow")
+
+		return not missing_apps
+
 	def lower_lock_timeout(self):
 		"""Lower timeout for table metadata locks, default is 1 day, reduce it to 5 minutes.
 
@@ -270,6 +289,9 @@ class SiteMigration:
 		self.db_monitor = DBQueryProgressMonitor()
 
 		if not self.required_services_running():
+			raise SystemExit(1)
+
+		if not self.required_apps_installed():
 			raise SystemExit(1)
 
 		with filelock("bench_migrate", timeout=1):
